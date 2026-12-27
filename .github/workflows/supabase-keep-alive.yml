@@ -1,0 +1,23 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # എല്ലാ 3 ദിവസത്തിലും രാവിലെ 9:00 UTC-ന് (IST ഉച്ചയ്ക്ക് 2:30-ന്) റൺ ആകും
+    - cron: '0 9 */3 * *'
+  workflow_dispatch: # മാനുവലായി റൺ ചെയ്ത് ടെസ്റ്റ് ചെയ്യാൻ
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Database
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/")
+          echo "HTTP Status: $status"
+          if [ "$status" -ge 400 ]; then
+            echo "Request failed with status $status"
+            exit 1
+          fi
